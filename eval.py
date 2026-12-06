@@ -70,6 +70,16 @@ def main():
         flights = Counter(i.split("_", 1)[0] for i in human)
         print("Human subset reference labels:", ", ".join(f"{k}={classes[k]}" for k in LABELS))
         print("Human subset flights:", ", ".join(f"{k}={n}" for k, n in sorted(flights.items())))
+        print("flight,n,CNN_accuracy,Qwen_accuracy")
+        groups = {}
+        for image_id in truth:
+            groups.setdefault(image_id.split("_", 1)[0], []).append(image_id)
+        for flight, ids in sorted(groups.items()):
+            cnn, qwen = [
+                sum(methods[name][1][i] == truth[i] for i in ids) / len(ids)
+                for name in ("CNN", "Qwen")
+            ]
+            print(f"{flight},{len(ids)},{cnn:.2%},{qwen:.2%}")
         steering_file = Path(__file__).parent / "evidence" / "test-steering.csv"
         with steering_file.open(newline="") as source:
             rows = list(csv.DictReader(source))
@@ -101,3 +111,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

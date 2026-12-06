@@ -54,6 +54,24 @@ PROMPTS["v3"] = (
 
 )
 
+PROMPTS["v4"] = (
+
+    "Predict the drone's next steering adjustment from this single frame. "
+
+    "Look at where the center of the open passage ahead lies relative to the camera's center. "
+
+    "If the drone is aimed to the right of that passage, choose Left. "
+
+    "If it is aimed to the left, choose Right. "
+
+    "If it is already aligned, choose Straight. "
+
+    "A straight hallway can still require a left or right adjustment. "
+
+    "Return a JSON object with one field named answer, containing Left, Straight, or Right."
+
+)
+
 FOLDERS = {"train": "training", "val": "validation", "test": "testing"}
 
 
@@ -286,3 +304,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

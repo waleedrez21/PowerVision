@@ -47,11 +47,11 @@ def predict_direction(image_path):
 if __name__ == "__main__":
     import sys
 
-    if len(sys.argv) != 2:
-        print("Usage: python3 symbolic.py <image_path>")
+    if len(sys.argv) > 2:
+        print("Usage: python3 symbolic.py [image_path]")
         sys.exit(1)
 
-    image_path = Path(sys.argv[1])
+    image_path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).with_name("test_sample.jpg")
 
     result = predict_direction(image_path)
 
@@ -67,3 +67,4 @@ if __name__ == "__main__":
     print(f"  Left: {densities['Left']:.6f}")
     print(f"  Straight: {densities['Straight']:.6f}")
     print(f"  Right: {densities['Right']:.6f}")
+

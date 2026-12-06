@@ -4,8 +4,8 @@ Waleed Shammarez · University of Toronto · CSC211
 
 Predicting indoor drone steering from one forward-facing camera frame using human judgments, an edge rule, a custom CNN and Qwen3-VL.
 
-- [Final poster](PowerVision-Poster.pdf)
-- [Supplemental report and prompt log](PowerVision-Supplement.pdf)
+- [Final poster](poster.pdf)
+- [Supplemental report and prompt log](supplemental.pdf)
 - [Evaluation script](eval.py)
 
 Run `python eval.py --diagnostics` from the repository root to reproduce the held-out comparison from the saved predictions. The shared subset contains 50 frames. The full test set contains 1,547 frames.
@@ -22,3 +22,12 @@ python llm_harness_qwen.py test v3 --root "/path/to/HDIN" --labels ground_truth.
 ```
 
 The final Qwen configuration used prompt v3. The Gemma harness and Qwen v4 are included for the validation comparisons. The supplemental report documents the validation sampling, prompts, training curve, checkpoint selection and GenAI use. The saved test CSVs reproduce the reported scores independently of retraining or running Ollama. The [original epoch-4 checkpoint](cnn_output_8epochs/cnn_best.pt) is included for inference. To retrain separately, run `python powervision_cnn.py "/path/to/HDIN" --epochs 8 --output cnn_retrain`. Download the full image collection from HDIN.
+
+
+## MarkUs submission
+
+- [Poster](poster.pdf), [supplemental report](supplemental.pdf), and [2:30 presentation script](script.pdf)
+- [Held-out test sample](test_sample.jpg): flight steer010, frame 1651505456471740961, recorded Left.
+- Run `python symbolic.py`, `python ml_inference.py`, and `python llm_inference.py` without arguments to predict the sample. The last command requires an active Ollama service and `qwen3-vl:8b-instruct`.
+- Run `python ml_train.py "/path/to/HDIN" --epochs 8 --output cnn_retrain` to train separately.
+- `python eval.py --diagnostics` produces held-out scores, per-flight accuracies, and error counts from the saved CSVs.
