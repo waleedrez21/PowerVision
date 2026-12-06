@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import csv
+import math
 from pathlib import Path
 
 LABELS = ("Left", "Straight", "Right")
@@ -65,6 +66,22 @@ def main():
 
 
     if args.diagnostics:
+        classes = Counter(truth[i] for i in human)
+        flights = Counter(i.split("_", 1)[0] for i in human)
+        print("Human subset reference labels:", ", ".join(f"{k}={classes[k]}" for k in LABELS))
+        print("Human subset flights:", ", ".join(f"{k}={n}" for k, n in sorted(flights.items())))
+        steering_file = Path(__file__).parent / "evidence" / "test-steering.csv"
+        with steering_file.open(newline="") as source:
+            rows = list(csv.DictReader(source))
+        steering = {row["image_id"]: float(row["scaled_angular_velocity"]) for row in rows}
+        if len(rows) != len(steering) or steering.keys() != truth.keys():
+            raise ValueError("Continuous steering IDs differ from the test reference")
+        for image_id, value in steering.items():
+            label = "Left" if value > .103 else "Right" if value < -.103 else "Straight"
+            if not math.isfinite(value) or truth[image_id] != label:
+                raise ValueError(f"Continuous steering disagrees with reference: {image_id}")
+        near = sum(.083 <= abs(value) <= .123 for value in steering.values())
+        print(f"Within 0.02 of either steering cutoff: {near}/{len(truth)} ({near/len(truth):.2%})")
         symbolic = methods["Symbolic"][1]
         swap = {"Left": "Right", "Right": "Left", "Straight": "Straight"}
         swapped = sum(swap[symbolic[i]] == answer for i, answer in truth.items())
