@@ -9,3 +9,17 @@ Predicting indoor drone steering from one forward-facing camera frame using huma
 - [Evaluation script](eval.py)
 
 Run `python eval.py --diagnostics` from the repository root to reproduce the held-out comparison from the saved predictions. The shared subset contains 50 frames. The full test set contains 1,547 frames.
+
+## Running the methods
+
+Scoring the supplied CSVs requires only Python 3. To generate new predictions, install the Python packages with `python -m pip install numpy pillow torch scikit-learn opencv-python ollama`. Obtain the flight images from the [HDIN dataset project](https://github.com/Yingxiu-Chang/HDIN-Dataset) and retain its training, validation and testing folders. Replace `/path/to/HDIN` below with the dataset directory.
+
+```bash
+python symbolic.py examples/1651505456471740961.jpg
+python powervision_cnn.py "/path/to/HDIN" --epochs 8 --output cnn_output_8epochs
+python powervision_cnn_test.py "/path/to/HDIN" --checkpoint cnn_output_8epochs/cnn_best.pt --ground-truth ground_truth.csv --output cnn_output_8epochs
+ollama pull qwen3-vl:8b-instruct
+python llm_harness_qwen.py test v3 --root "/path/to/HDIN" --labels ground_truth.csv
+```
+
+The final Qwen configuration used prompt v3. The Gemma harness and Qwen v4 are included for the validation comparisons. The supplemental report documents the validation sampling, prompts, training curve, checkpoint selection and GenAI use. The saved test CSVs reproduce the reported scores independently of retraining or running Ollama. Training the CNN creates a new checkpoint. The original fitted checkpoint and full HDIN image collection are external to this repository.
