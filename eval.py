@@ -92,6 +92,13 @@ def main():
                 raise ValueError(f"Continuous steering disagrees with reference: {image_id}")
         near = sum(.083 <= abs(value) <= .123 for value in steering.values())
         print(f"Within 0.02 of either steering cutoff: {near}/{len(truth)} ({near/len(truth):.2%})")
+        for cutoff in (.083, .123):
+            changed = sum((abs(v) > cutoff) != (abs(v) > .103) for v in steering.values())
+            print(f"Labels changed at cutoff {cutoff:.3f}: {changed}/{len(truth)}")
+        print("flight,Left,Straight,Right")
+        for flight, ids in sorted(groups.items()):
+            counts = Counter(truth[i] for i in ids)
+            print(f"{flight}," + ",".join(str(counts[label]) for label in LABELS))
         symbolic = methods["Symbolic"][1]
         swap = {"Left": "Right", "Right": "Left", "Straight": "Straight"}
         swapped = sum(swap[symbolic[i]] == answer for i, answer in truth.items())
