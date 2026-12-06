@@ -16,10 +16,9 @@ Scoring the supplied CSVs requires only Python 3. To generate new predictions, i
 
 ```bash
 python symbolic.py examples/1651505456471740961.jpg
-python powervision_cnn.py "/path/to/HDIN" --epochs 8 --output cnn_output_8epochs
 python powervision_cnn_test.py "/path/to/HDIN" --checkpoint cnn_output_8epochs/cnn_best.pt --ground-truth ground_truth.csv --output cnn_output_8epochs
 ollama pull qwen3-vl:8b-instruct
 python llm_harness_qwen.py test v3 --root "/path/to/HDIN" --labels ground_truth.csv
 ```
 
-The final Qwen configuration used prompt v3. The Gemma harness and Qwen v4 are included for the validation comparisons. The supplemental report documents the validation sampling, prompts, training curve, checkpoint selection and GenAI use. The saved test CSVs reproduce the reported scores independently of retraining or running Ollama. Training the CNN creates a new checkpoint. The original fitted checkpoint and full HDIN image collection are external to this repository.
+The final Qwen configuration used prompt v3. The Gemma harness and Qwen v4 are included for the validation comparisons. The supplemental report documents the validation sampling, prompts, training curve, checkpoint selection and GenAI use. The saved test CSVs reproduce the reported scores independently of retraining or running Ollama. The [original epoch-4 checkpoint](cnn_output_8epochs/cnn_best.pt) is included for inference. To retrain separately, run `python powervision_cnn.py "/path/to/HDIN" --epochs 8 --output cnn_retrain`. Download the full image collection from HDIN.
