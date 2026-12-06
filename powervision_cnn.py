@@ -59,6 +59,29 @@ def write_csv(path, header, rows):
         writer.writerows(rows)
 
 
+def save_training_curve(history, best_epoch, output):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    epochs, losses, scores = zip(*history)
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3))
+    try:
+        axes[0].plot(epochs, losses, marker="o")
+        axes[0].set(xlabel="Epoch", ylabel="Training cross-entropy")
+        axes[1].plot(epochs, scores, marker="o")
+        axes[1].axvline(best_epoch, linestyle="--", color="0.4", label=f"Best epoch: {best_epoch}")
+        axes[1].set(xlabel="Epoch", ylabel="Validation macro-F1")
+        axes[1].legend()
+        for axis in axes:
+            axis.set_xticks(epochs)
+        fig.tight_layout()
+        fig.savefig(output / "training_curve.png", dpi=150)
+    finally:
+        plt.close(fig)
+
+
 def train(training, validation, output, epochs, batch_size):
     import torch
     from PIL import Image
@@ -98,6 +121,7 @@ def train(training, validation, output, epochs, batch_size):
     optimizer = torch.optim.Adam(model.parameters(), lr=0.001)
     criterion = nn.CrossEntropyLoss()
     best_f1 = -1
+    history = []
     for epoch in range(1, epochs + 1):
         model.train()
         loss_total = 0.0
@@ -117,8 +141,10 @@ def train(training, validation, output, epochs, batch_size):
                 ids.extend(image_ids)
         accuracy = accuracy_score(actual, predicted)
         macro_f1 = f1_score(actual, predicted, labels=range(len(LABELS)), average="macro", zero_division=0)
+        train_loss = loss_total / len(training)
+        history.append((epoch, train_loss, macro_f1))
         print(
-            f"Epoch {epoch:2d} | train loss {loss_total / len(training):.4f} | "
+            f"Epoch {epoch:2d} | train loss {train_loss:.4f} | "
             f"val accuracy {accuracy:.4f} | val macro-F1 {macro_f1:.4f}",
             flush=True,
         )
@@ -137,6 +163,8 @@ def train(training, validation, output, epochs, batch_size):
             best_epoch = epoch
             best_matrix = confusion_matrix(actual, predicted, labels=range(len(LABELS)))
 
+    save_training_curve(history, best_epoch, output)
+    print(f"Saved training curve to {output / 'training_curve.png'}")
     print(f"Best epoch: {best_epoch}. Confusion matrix (rows: actual, columns: predicted).")
     print(LABELS)
     print(best_matrix)
